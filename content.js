@@ -13,7 +13,17 @@
     rulerMode: 'highlight',
     rulerColor: '#ffe066',
     rulerHeight: 40,
-    rulerOpacity: 0.35
+    rulerOpacity: 0.35,
+    shortcutKey: 'Alt+B'
+  };
+
+  const SHORTCUT_MAP = {
+    'Alt+B': { alt: true, ctrl: false, shift: false, code: 'KeyB' },
+    'Alt+R': { alt: true, ctrl: false, shift: false, code: 'KeyR' },
+    'Alt+F': { alt: true, ctrl: false, shift: false, code: 'KeyF' },
+    'Alt+Shift+B': { alt: true, ctrl: false, shift: true, code: 'KeyB' },
+    'Ctrl+Shift+Y': { alt: false, ctrl: true, shift: true, code: 'KeyY' },
+    none: null
   };
 
   const IGNORED_TAGS = new Set([
@@ -73,6 +83,11 @@
       typeof src.rulerColor === 'string' && HEX_COLOR_REGEX.test(src.rulerColor.trim())
         ? src.rulerColor.trim()
         : DEFAULT_SETTINGS.rulerColor;
+    const shortcutKey =
+      typeof src.shortcutKey === 'string' &&
+      Object.prototype.hasOwnProperty.call(SHORTCUT_MAP, src.shortcutKey)
+        ? src.shortcutKey
+        : DEFAULT_SETTINGS.shortcutKey;
 
     return {
       bionicEnabled: Boolean(src.bionicEnabled),
@@ -90,7 +105,8 @@
         0.1,
         0.85,
         DEFAULT_SETTINGS.rulerOpacity
-      )
+      ),
+      shortcutKey
     };
   }
 
@@ -566,7 +582,7 @@
   }
 
   // =========================================================================
-  // Keyboard Shortcut (Alt + B)
+  // Configurable Keyboard Shortcut
   // =========================================================================
 
   function isEditableTarget(el) {
@@ -581,12 +597,21 @@
   }
 
   function onKeyDown(event) {
+    if (settings.shortcutKey === 'none') {
+      return;
+    }
+
+    const combo = SHORTCUT_MAP[settings.shortcutKey];
+    if (!combo) {
+      return;
+    }
+
     if (
-      !event.altKey ||
-      event.ctrlKey ||
+      event.altKey !== combo.alt ||
+      event.ctrlKey !== combo.ctrl ||
+      event.shiftKey !== combo.shift ||
       event.metaKey ||
-      event.shiftKey ||
-      event.code !== 'KeyB'
+      event.code !== combo.code
     ) {
       return;
     }

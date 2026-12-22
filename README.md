@@ -1,55 +1,60 @@
 # Bionic Reader & Focus Ruler
 
-Extensión ligera para navegadores Chromium (**Google Chrome** y **Brave**, Manifest V3) diseñada para facilitar la lectura rápida y mantener la concentración en cualquier sitio web.
+A lightweight Chromium browser extension (**Google Chrome** and **Brave**, Manifest V3) designed to boost reading speed and help you stay focused on any website.
 
-## Características principales
+## Key Features
 
-- **Bionic Reading seguro**: Resalta en negrita las primeras letras de cada palabra para guiar la vista más rápido. Procesa únicamente nodos de texto visibles sin romper enlaces, scripts, estilos, bloques de código ni campos de formulario, y permite activar o desactivar el efecto restaurando el DOM original de forma limpia.
-- **Regla de Enfoque (Focus Ruler) con 2 modos**:
-  - **Banda resaltada**: Muestra una franja luminosa configurable (color, altura y opacidad) que sigue al cursor verticalmente para no perder el renglón.
-  - **Foco oscuro**: Atenúa el resto de la pantalla por encima y por debajo de la banda activa para aislar la línea que estás leyendo.
-- **Atajo rápido `Alt + B`**: Activa o desactiva Bionic Reading al instante desde cualquier pestaña sin necesidad de abrir el menú emergente.
-- **Persistencia automática con `chrome.storage.sync`**: Guarda tus preferencias (estado de activación, intensidad, modo de regla de enfoque, altura y opacidad) y las sincroniza entre sesiones y dispositivos vinculados a tu perfil.
+- **Safe Bionic Reading**: Bolds the opening letters of each word to guide your eyes faster across the page. Processes only visible text nodes without breaking links, scripts, styles, code blocks, or form fields, and cleanly restores the original DOM when turned off.
+- **Focus Ruler with 2 Modes**:
+  - **Highlight Band**: Displays a customizable translucent band (color, height, and opacity) that smoothly follows your cursor vertically so you never lose your line.
+  - **Dark Focus**: Dims the rest of the screen above and below the active reading band to isolate the line you are reading.
+- **Configurable Quick Shortcut (`Alt + B` by default)**: Smart toggle from any tab without opening the popup menu — if either Bionic Reading or the Focus Ruler is enabled, pressing the shortcut turns both off and remembers the active pair; pressing it again restores that saved pair (defaulting to enabling Bionic Reading on first use). You can customize or disable the shortcut from the popup (`Alt + B`, `Alt + R`, `Alt + F`, `Alt + Shift + B`, `Ctrl + Shift + Y`, or disabled).
+- **Automatic Persistence with `chrome.storage.sync`**: Saves your preferences (toggle states, bold intensity, focus ruler mode, height, color, opacity, and keyboard shortcut) and syncs them across sessions and devices signed in to your profile.
 
-## Estructura de archivos
+## File Structure
 
 ```text
-extension_bionic_reading/
-├── manifest.json        # Configuración Manifest V3, permisos e inyección de scripts
-├── content.js           # Motor de Bionic Reading seguro, Regla de Enfoque y atajo Alt + B
-├── styles.css           # Estilos aislados para el resaltado biónico y la regla de enfoque
-├── popup.html           # Interfaz del menú emergente de la extensión
-├── popup.css            # Estilos del popup
-├── popup.js             # Lógica de controles y sincronización con chrome.storage.sync
+bionic-reading/
+├── manifest.json        # Manifest V3 configuration, permissions, and script injection
+├── content.js           # Safe Bionic Reading engine, Focus Ruler, and configurable shortcut
+├── styles.css           # Scoped styles for Bionic highlights and the Focus Ruler
+├── popup.html           # Extension popup user interface
+├── popup.css            # Popup styles
+├── popup.js             # Controls logic and chrome.storage.sync synchronization
 ├── icons/
-│   ├── icon16.png       # Icono 16×16 px (barra de herramientas)
-│   ├── icon48.png       # Icono 48×48 px (página de extensiones)
-│   └── icon128.png      # Icono 128×128 px (tienda / vistas grandes)
-└── README.md            # Documentación e instrucciones de instalación
+│   ├── icon16.png       # 16×16 px icon (toolbar)
+│   ├── icon48.png       # 48×48 px icon (extensions page)
+│   └── icon128.png      # 128×128 px icon (store / large views)
+├── LICENSE              # MIT License
+└── README.md            # Documentation and installation instructions
 ```
 
-## Instalación en Modo Desarrollador
+## Installation in Developer Mode
 
-No requiere compilación ni dependencias externas.
+No build step or external dependencies required.
 
-### En Google Chrome
+### In Google Chrome
 
-1. Abre Google Chrome y escribe `chrome://extensions` en la barra de direcciones (pulsa **Enter**).
-2. Activa el interruptor **Modo de desarrollador** en la esquina superior derecha.
-3. Haz clic en el botón **Cargar descomprimida** (*Load unpacked*) en la esquina superior izquierda.
-4. Selecciona la carpeta raíz del proyecto (`extension_bionic_reading`).
-5. (Opcional) Haz clic en el icono de piezas de puzle en la barra superior de Chrome y fija **Bionic Reader & Focus Ruler** para tener acceso rápido.
+1. Open Google Chrome and navigate to `chrome://extensions` in the address bar (press **Enter**).
+2. Enable the **Developer mode** toggle in the top-right corner.
+3. Click the **Load unpacked** button in the top-left corner.
+4. Select the project root folder (`bionic-reading`).
+5. (Optional) Click the puzzle piece icon in Chrome's toolbar and pin **Bionic Reader & Focus Ruler** for quick access.
 
-### En Brave
+### In Brave
 
-1. Abre Brave y escribe `brave://extensions` en la barra de direcciones (pulsa **Enter**).
-2. Activa el interruptor **Modo de desarrollador** en la esquina superior derecha.
-3. Haz clic en el botón **Cargar descomprimida** (*Load unpacked*).
-4. Selecciona la carpeta raíz del proyecto (`extension_bionic_reading`).
-5. (Opcional) Fija la extensión desde el menú de extensiones de la barra de herramientas.
+1. Open Brave and navigate to `brave://extensions` in the address bar (press **Enter**).
+2. Enable the **Developer mode** toggle in the top-right corner.
+3. Click the **Load unpacked** button in the top-left corner.
+4. Select the project root folder (`bionic-reading`).
+5. (Optional) Pin the extension from the extensions menu in the toolbar.
 
-## Uso rápido
+## Quick Usage
 
-- Haz clic en el icono de **Bionic Reader & Focus Ruler** para abrir el panel de control y ajustar Bionic Reading o la Regla de Enfoque.
-- Pulsa **`Alt + B`** en cualquier página web para alternar Bionic Reading al instante.
-- Recarga cualquier pestaña que ya estuviera abierta antes de instalar la extensión para que se apliquen los scripts.
+- Click the **Bionic Reader & Focus Ruler** icon to open the control panel and customize Bionic Reading or the Focus Ruler.
+- Press **`Alt + B`** (or your chosen shortcut from the popup) on any web page to pause both active features and remember them, or press it again to restore your saved pair (enables Bionic Reading on first use). You can also disable the shortcut in the popup.
+- Reload any tabs that were already open before installing the extension so the content scripts can attach.
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.

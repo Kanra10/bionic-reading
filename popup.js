@@ -7,8 +7,18 @@ const DEFAULT_SETTINGS = {
   rulerMode: 'highlight',    // 'highlight' | 'focus'
   rulerColor: '#ffe066',     // hex color for highlight mode
   rulerHeight: 40,           // integer 20..120 (px)
-  rulerOpacity: 0.35         // number 0.10..0.85
+  rulerOpacity: 0.35,        // number 0.10..0.85
+  shortcutKey: 'Alt+B'       // 'Alt+B' | 'Alt+R' | 'Alt+F' | 'Alt+Shift+B' | 'Ctrl+Shift+Y' | 'none'
 };
+
+const ALLOWED_SHORTCUTS = new Set([
+  'Alt+B',
+  'Alt+R',
+  'Alt+F',
+  'Alt+Shift+B',
+  'Ctrl+Shift+Y',
+  'none'
+]);
 
 const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i;
 const STORAGE_DEBOUNCE_MS = 100;
@@ -32,6 +42,8 @@ const els = {
   rulerHeightValue: document.getElementById('rulerHeightValue'),
   rulerOpacitySlider: document.getElementById('rulerOpacitySlider'),
   rulerOpacityValue: document.getElementById('rulerOpacityValue'),
+  shortcutSelect: document.getElementById('shortcutSelect'),
+  shortcutBadge: document.getElementById('shortcutBadge'),
   resetBtn: document.getElementById('resetBtn')
 };
 
@@ -68,7 +80,10 @@ function normalizeSettings(raw) {
       : DEFAULT_SETTINGS.rulerHeight,
     rulerOpacity: Number.isFinite(opacity)
       ? Math.round(clamp(opacity, 0.1, 0.85) * 100) / 100
-      : DEFAULT_SETTINGS.rulerOpacity
+      : DEFAULT_SETTINGS.rulerOpacity,
+    shortcutKey: typeof src.shortcutKey === 'string' && ALLOWED_SHORTCUTS.has(src.shortcutKey)
+      ? src.shortcutKey
+      : DEFAULT_SETTINGS.shortcutKey
   };
 }
 
@@ -127,6 +142,37 @@ function renderUI(settings) {
   els.rulerOpacitySlider.value = String(opacityPct);
   els.rulerOpacityValue.textContent = `${opacityPct}%`;
   setSliderProgress(els.rulerOpacitySlider);
+
+  // Keyboard shortcut select & header badge
+  els.shortcutSelect.value = settings.shortcutKey;
+  renderShortcutBadge(settings.shortcutKey);
+}
+
+function renderShortcutBadge(shortcutKey) {
+  els.shortcutBadge.replaceChildren();
+
+  if (shortcutKey === 'none') {
+    els.shortcutBadge.classList.add('is-disabled');
+    els.shortcutBadge.title = 'Atajo de teclado desactivado';
+    els.shortcutBadge.textContent = 'Sin atajo';
+    return;
+  }
+
+  els.shortcutBadge.classList.remove('is-disabled');
+  els.shortcutBadge.title = `Atajo rápido: ${shortcutKey.replace(/\+/g, ' + ')}`;
+
+  const parts = shortcutKey.split('+');
+  parts.forEach((part, idx) => {
+    if (idx > 0) {
+      const plus = document.createElement('span');
+      plus.className = 'kbd-plus';
+      plus.textContent = '+';
+      els.shortcutBadge.appendChild(plus);
+    }
+    const kbd = document.createElement('kbd');
+    kbd.textContent = part;
+    els.shortcutBadge.appendChild(kbd);
+  });
 }
 
 async function notifyActiveTab(settings) {
@@ -237,6 +283,10 @@ function bindEvents() {
     updateSettings({ rulerOpacity: opacity }, { debounceStorage: true });
   });
   els.rulerOpacitySlider.addEventListener('change', flushPendingSave);
+
+  els.shortcutSelect.addEventListener('change', () => {
+    updateSettings({ shortcutKey: els.shortcutSelect.value });
+  });
 
   els.resetBtn.addEventListener('click', () => {
     updateSettings({ ...DEFAULT_SETTINGS });

@@ -18,7 +18,7 @@
           <p class="subtitle">Lectura enfocada y sin distracciones</p>
         </div>
       </div>
-      <div class="shortcut-badge" title="Atajo rápido para alternar lectura">
+      <div class="shortcut-badge" id="shortcutBadge" title="Atajo rápido para alternar lectura">
         <kbd>Alt</kbd><span class="kbd-plus">+</span><kbd>B</kbd>
       </div>
     </header>
@@ -205,6 +205,23 @@
             step="5"
             value="35"
           />
+        </div>
+      </section>
+
+      <!-- Atajo de teclado -->
+      <section class="card" aria-label="Atajo de teclado">
+        <div class="select-row">
+          <label class="control-label" for="shortcutSelect">Atajo de teclado</label>
+          <div class="select-wrapper">
+            <select id="shortcutSelect" class="select-input" aria-label="Atajo de teclado">
+              <option value="Alt+B">Alt + B</option>
+              <option value="Alt+R">Alt + R</option>
+              <option value="Alt+F">Alt + F</option>
+              <option value="Alt+Shift+B">Alt + Shift + B</option>
+              <option value="Ctrl+Shift+Y">Ctrl + Shift + Y</option>
+              <option value="none">Desactivado</option>
+            </select>
+          </div>
         </div>
       </section>
     </main>

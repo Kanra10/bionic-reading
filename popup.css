@@ -127,6 +127,10 @@ body {
   color: var(--text-subtle);
 }
 
+.shortcut-badge.is-disabled {
+  color: var(--text-subtle);
+}
+
 /* Main cards */
 .content {
   display: flex;
@@ -453,6 +457,64 @@ body {
 
 .slider:focus-visible::-webkit-slider-thumb {
   box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.4);
+}
+
+/* Select row */
+.select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.select-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 138px;
+}
+
+.select-wrapper::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+
+.select-input {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 5px 26px 5px 9px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.select-input:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background-color: var(--surface-elevated);
+}
+
+.select-input:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 1px;
+}
+
+.select-input option {
+  background-color: var(--surface);
+  color: var(--text);
 }
 
 /* Footer */
