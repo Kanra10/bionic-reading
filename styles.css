@@ -11,9 +11,29 @@
   text-decoration: inherit;
 }
 
-.br-bionic-bold {
+.bionic-bold,
+.br-bionic-wrap .bionic-bold {
   display: inline !important;
-  font-weight: 700 !important;
+  font-weight: 900 !important;
+  opacity: 1 !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-style: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  color: inherit !important;
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  text-decoration: inherit !important;
+}
+
+.bionic-dim,
+.br-bionic-wrap .bionic-dim {
+  display: inline !important;
+  font-weight: 400 !important;
+  opacity: var(--br-dim-opacity, 0.6) !important;
   font-family: inherit !important;
   font-size: inherit !important;
   font-style: inherit !important;

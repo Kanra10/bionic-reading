@@ -4,6 +4,7 @@ const DEFAULT_SETTINGS = {
   bionicEnabled: false,
   rulerEnabled: false,
   fixationPercent: 45,       // integer 30..60
+  dimOpacity: 0.6,           // number 0.30..1.00
   rulerMode: 'highlight',    // 'highlight' | 'focus'
   rulerColor: '#ffe066',     // hex color for highlight mode
   rulerHeight: 40,           // integer 20..120 (px)
@@ -32,6 +33,8 @@ const els = {
   rulerToggle: document.getElementById('rulerToggle'),
   fixationSlider: document.getElementById('fixationSlider'),
   fixationValue: document.getElementById('fixationValue'),
+  dimOpacitySlider: document.getElementById('dimOpacitySlider'),
+  dimOpacityValue: document.getElementById('dimOpacityValue'),
   modeButtons: Array.from(document.querySelectorAll('.segment-btn[data-mode]')),
   colorSection: document.getElementById('colorSection'),
   swatches: Array.from(document.querySelectorAll('.swatch[data-color]')),
@@ -55,6 +58,7 @@ function normalizeSettings(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
 
   const fixation = Number(src.fixationPercent);
+  const dimOpacity = Number(src.dimOpacity);
   const height = Number(src.rulerHeight);
   const opacity = Number(src.rulerOpacity);
   const color = typeof src.rulerColor === 'string' && HEX_COLOR_RE.test(src.rulerColor)
@@ -71,6 +75,9 @@ function normalizeSettings(raw) {
     fixationPercent: Number.isFinite(fixation)
       ? Math.round(clamp(fixation, 30, 60))
       : DEFAULT_SETTINGS.fixationPercent,
+    dimOpacity: Number.isFinite(dimOpacity)
+      ? Math.round(clamp(dimOpacity, 0.3, 1.0) * 100) / 100
+      : DEFAULT_SETTINGS.dimOpacity,
     rulerMode: src.rulerMode === 'focus' || src.rulerMode === 'highlight'
       ? src.rulerMode
       : DEFAULT_SETTINGS.rulerMode,
@@ -103,6 +110,12 @@ function renderUI(settings) {
   els.fixationSlider.value = String(settings.fixationPercent);
   els.fixationValue.textContent = `${settings.fixationPercent}%`;
   setSliderProgress(els.fixationSlider);
+
+  // Dim opacity (0.30..1.00 -> 30..100)
+  const dimOpacityPct = Math.round(settings.dimOpacity * 100);
+  els.dimOpacitySlider.value = String(dimOpacityPct);
+  els.dimOpacityValue.textContent = `${dimOpacityPct}%`;
+  setSliderProgress(els.dimOpacitySlider);
 
   // Ruler mode
   for (const btn of els.modeButtons) {
@@ -243,6 +256,12 @@ function bindEvents() {
     );
   });
   els.fixationSlider.addEventListener('change', flushPendingSave);
+
+  els.dimOpacitySlider.addEventListener('input', () => {
+    const dimOpacity = Number(els.dimOpacitySlider.value) / 100;
+    updateSettings({ dimOpacity }, { debounceStorage: true });
+  });
+  els.dimOpacitySlider.addEventListener('change', flushPendingSave);
 
   for (const btn of els.modeButtons) {
     btn.addEventListener('click', () => {

@@ -10,6 +10,7 @@
     bionicEnabled: false,
     rulerEnabled: false,
     fixationPercent: 45,
+    dimOpacity: 0.6,
     rulerMode: 'highlight',
     rulerColor: '#ffe066',
     rulerHeight: 40,
@@ -95,6 +96,7 @@
       fixationPercent: Math.round(
         clampNumber(src.fixationPercent, 30, 60, DEFAULT_SETTINGS.fixationPercent)
       ),
+      dimOpacity: clampNumber(src.dimOpacity, 0.3, 1.0, DEFAULT_SETTINGS.dimOpacity),
       rulerMode,
       rulerColor,
       rulerHeight: Math.round(
@@ -139,7 +141,8 @@
     }
     return (
       el.classList.contains('br-bionic-wrap') ||
-      el.classList.contains('br-bionic-bold') ||
+      el.classList.contains('bionic-bold') ||
+      el.classList.contains('bionic-dim') ||
       el.classList.contains('br-ext-ruler-root') ||
       el.id === 'br-ext-ruler-root'
     );
@@ -181,12 +184,15 @@
       const restPart = chars.slice(boldLen).join('');
 
       const boldEl = document.createElement('b');
-      boldEl.className = 'br-bionic-bold';
+      boldEl.className = 'bionic-bold';
       boldEl.textContent = boldPart;
       fragment.appendChild(boldEl);
 
       if (restPart.length > 0) {
-        fragment.appendChild(document.createTextNode(restPart));
+        const dimEl = document.createElement('span');
+        dimEl.className = 'bionic-dim';
+        dimEl.textContent = restPart;
+        fragment.appendChild(dimEl);
       }
 
       lastIndex = match.index + word.length;
@@ -377,6 +383,18 @@
     }
   }
 
+  function setDimOpacityVar(value) {
+    if (document.documentElement) {
+      document.documentElement.style.setProperty('--br-dim-opacity', String(value));
+    }
+  }
+
+  function removeDimOpacityVar() {
+    if (document.documentElement) {
+      document.documentElement.style.removeProperty('--br-dim-opacity');
+    }
+  }
+
   function enableBionic() {
     if (!document.body) {
       if (!pendingBodyInit) {
@@ -395,12 +413,14 @@
       return;
     }
 
+    setDimOpacityVar(settings.dimOpacity);
     applyBionicToRoot(document.body, settings.fixationPercent);
     startMutationObserver();
   }
 
   function disableBionic() {
     stopMutationObserver();
+    removeDimOpacityVar();
 
     if (activeWrappers.size === 0) {
       return;
@@ -561,8 +581,13 @@
       enableBionic();
     } else if (!next.bionicEnabled && prev.bionicEnabled) {
       disableBionic();
-    } else if (next.bionicEnabled && next.fixationPercent !== prev.fixationPercent) {
-      updateBionicPercent(next.fixationPercent);
+    } else if (next.bionicEnabled) {
+      if (next.fixationPercent !== prev.fixationPercent) {
+        updateBionicPercent(next.fixationPercent);
+      }
+      if (next.dimOpacity !== prev.dimOpacity) {
+        setDimOpacityVar(next.dimOpacity);
+      }
     }
 
     // Focus Ruler transitions
