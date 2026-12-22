@@ -1,0 +1,74 @@
+/* Bionic Reader & Focus Ruler - Scoped Injected Styles */
+
+.br-bionic-wrap {
+  display: inline !important;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-decoration: inherit;
+}
+
+.br-bionic-bold {
+  display: inline !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-style: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  color: inherit !important;
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  text-decoration: inherit !important;
+}
+
+#br-ext-ruler-root.br-ext-ruler-root {
+  all: initial;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  pointer-events: none !important;
+  z-index: 2147483647 !important;
+  overflow: hidden !important;
+  contain: layout style paint !important;
+}
+
+.br-ext-ruler-root .br-ext-ruler-highlight {
+  all: initial;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  pointer-events: none !important;
+  will-change: transform !important;
+  box-sizing: border-box !important;
+}
+
+.br-ext-ruler-root .br-ext-ruler-focus-top,
+.br-ext-ruler-root .br-ext-ruler-focus-bottom {
+  all: initial;
+  position: fixed !important;
+  left: 0 !important;
+  width: 100vw !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+
+.br-ext-ruler-root .br-ext-ruler-focus-top {
+  top: 0 !important;
+}
+
+.br-ext-ruler-root .br-ext-ruler-focus-bottom {
+  bottom: 0 !important;
+}
+
+.br-ext-ruler-root .br-ext-ruler-hidden {
+  display: none !important;
+}

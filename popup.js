@@ -1,0 +1,285 @@
+'use strict';
+
+const DEFAULT_SETTINGS = {
+  bionicEnabled: false,
+  rulerEnabled: false,
+  fixationPercent: 45,       // integer 30..60
+  rulerMode: 'highlight',    // 'highlight' | 'focus'
+  rulerColor: '#ffe066',     // hex color for highlight mode
+  rulerHeight: 40,           // integer 20..120 (px)
+  rulerOpacity: 0.35         // number 0.10..0.85
+};
+
+const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i;
+const STORAGE_DEBOUNCE_MS = 100;
+
+let currentSettings = { ...DEFAULT_SETTINGS };
+let saveTimerId = null;
+
+// DOM references
+const els = {
+  bionicToggle: document.getElementById('bionicToggle'),
+  rulerToggle: document.getElementById('rulerToggle'),
+  fixationSlider: document.getElementById('fixationSlider'),
+  fixationValue: document.getElementById('fixationValue'),
+  modeButtons: Array.from(document.querySelectorAll('.segment-btn[data-mode]')),
+  colorSection: document.getElementById('colorSection'),
+  swatches: Array.from(document.querySelectorAll('.swatch[data-color]')),
+  customColorWrapper: document.getElementById('customColorWrapper'),
+  customColorInput: document.getElementById('customColorInput'),
+  customColorPreview: document.getElementById('customColorPreview'),
+  rulerHeightSlider: document.getElementById('rulerHeightSlider'),
+  rulerHeightValue: document.getElementById('rulerHeightValue'),
+  rulerOpacitySlider: document.getElementById('rulerOpacitySlider'),
+  rulerOpacityValue: document.getElementById('rulerOpacityValue'),
+  resetBtn: document.getElementById('resetBtn')
+};
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function normalizeSettings(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+
+  const fixation = Number(src.fixationPercent);
+  const height = Number(src.rulerHeight);
+  const opacity = Number(src.rulerOpacity);
+  const color = typeof src.rulerColor === 'string' && HEX_COLOR_RE.test(src.rulerColor)
+    ? src.rulerColor.toLowerCase()
+    : DEFAULT_SETTINGS.rulerColor;
+
+  return {
+    bionicEnabled: typeof src.bionicEnabled === 'boolean'
+      ? src.bionicEnabled
+      : DEFAULT_SETTINGS.bionicEnabled,
+    rulerEnabled: typeof src.rulerEnabled === 'boolean'
+      ? src.rulerEnabled
+      : DEFAULT_SETTINGS.rulerEnabled,
+    fixationPercent: Number.isFinite(fixation)
+      ? Math.round(clamp(fixation, 30, 60))
+      : DEFAULT_SETTINGS.fixationPercent,
+    rulerMode: src.rulerMode === 'focus' || src.rulerMode === 'highlight'
+      ? src.rulerMode
+      : DEFAULT_SETTINGS.rulerMode,
+    rulerColor: color,
+    rulerHeight: Number.isFinite(height)
+      ? Math.round(clamp(height, 20, 120))
+      : DEFAULT_SETTINGS.rulerHeight,
+    rulerOpacity: Number.isFinite(opacity)
+      ? Math.round(clamp(opacity, 0.1, 0.85) * 100) / 100
+      : DEFAULT_SETTINGS.rulerOpacity
+  };
+}
+
+function setSliderProgress(input) {
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const val = Number(input.value);
+  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+  input.style.setProperty('--progress', `${pct}%`);
+}
+
+function renderUI(settings) {
+  els.bionicToggle.checked = settings.bionicEnabled;
+  els.rulerToggle.checked = settings.rulerEnabled;
+
+  // Fixation percent
+  els.fixationSlider.value = String(settings.fixationPercent);
+  els.fixationValue.textContent = `${settings.fixationPercent}%`;
+  setSliderProgress(els.fixationSlider);
+
+  // Ruler mode
+  for (const btn of els.modeButtons) {
+    const active = btn.dataset.mode === settings.rulerMode;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', String(active));
+  }
+
+  // Highlight color section state
+  const isHighlight = settings.rulerMode === 'highlight';
+  els.colorSection.classList.toggle('is-disabled', !isHighlight);
+  els.colorSection.setAttribute('aria-disabled', String(!isHighlight));
+  els.customColorInput.disabled = !isHighlight;
+
+  let matchedPreset = false;
+  for (const swatch of els.swatches) {
+    swatch.disabled = !isHighlight;
+    const active = swatch.dataset.color.toLowerCase() === settings.rulerColor.toLowerCase();
+    swatch.classList.toggle('is-active', active);
+    swatch.setAttribute('aria-pressed', String(active));
+    if (active) {
+      matchedPreset = true;
+    }
+  }
+
+  els.customColorInput.value = settings.rulerColor;
+  els.customColorPreview.style.backgroundColor = settings.rulerColor;
+  els.customColorWrapper.classList.toggle('is-active', !matchedPreset);
+
+  // Ruler height
+  els.rulerHeightSlider.value = String(settings.rulerHeight);
+  els.rulerHeightValue.textContent = `${settings.rulerHeight} px`;
+  setSliderProgress(els.rulerHeightSlider);
+
+  // Ruler opacity (0.10..0.85 -> 10..85)
+  const opacityPct = Math.round(settings.rulerOpacity * 100);
+  els.rulerOpacitySlider.value = String(opacityPct);
+  els.rulerOpacityValue.textContent = `${opacityPct}%`;
+  setSliderProgress(els.rulerOpacitySlider);
+}
+
+async function notifyActiveTab(settings) {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab && typeof tab.id === 'number') {
+      await chrome.tabs.sendMessage(tab.id, {
+        type: 'SETTINGS_UPDATED',
+        settings: { ...settings }
+      });
+    }
+  } catch {
+    // Ignore restricted pages (chrome://, edge://, Chrome Web Store, etc.)
+  }
+}
+
+function persistSettings(settings) {
+  try {
+    chrome.storage.sync.set({ ...settings });
+  } catch {
+    // Ignore storage errors outside extension context
+  }
+}
+
+function flushPendingSave() {
+  if (saveTimerId !== null) {
+    clearTimeout(saveTimerId);
+    saveTimerId = null;
+    persistSettings(currentSettings);
+  }
+}
+
+function updateSettings(patch, { debounceStorage = false } = {}) {
+  currentSettings = normalizeSettings({ ...currentSettings, ...patch });
+  renderUI(currentSettings);
+  notifyActiveTab(currentSettings);
+
+  if (debounceStorage) {
+    if (saveTimerId !== null) {
+      clearTimeout(saveTimerId);
+    }
+    saveTimerId = setTimeout(() => {
+      saveTimerId = null;
+      persistSettings(currentSettings);
+    }, STORAGE_DEBOUNCE_MS);
+  } else {
+    if (saveTimerId !== null) {
+      clearTimeout(saveTimerId);
+      saveTimerId = null;
+    }
+    persistSettings(currentSettings);
+  }
+}
+
+function bindEvents() {
+  els.bionicToggle.addEventListener('change', () => {
+    updateSettings({ bionicEnabled: els.bionicToggle.checked });
+  });
+
+  els.rulerToggle.addEventListener('change', () => {
+    updateSettings({ rulerEnabled: els.rulerToggle.checked });
+  });
+
+  els.fixationSlider.addEventListener('input', () => {
+    updateSettings(
+      { fixationPercent: Number(els.fixationSlider.value) },
+      { debounceStorage: true }
+    );
+  });
+  els.fixationSlider.addEventListener('change', flushPendingSave);
+
+  for (const btn of els.modeButtons) {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.mode;
+      if (mode && mode !== currentSettings.rulerMode) {
+        updateSettings({ rulerMode: mode });
+      }
+    });
+  }
+
+  for (const swatch of els.swatches) {
+    swatch.addEventListener('click', () => {
+      const color = swatch.dataset.color;
+      if (color) {
+        updateSettings({ rulerColor: color });
+      }
+    });
+  }
+
+  els.customColorInput.addEventListener('input', () => {
+    updateSettings(
+      { rulerColor: els.customColorInput.value },
+      { debounceStorage: true }
+    );
+  });
+  els.customColorInput.addEventListener('change', flushPendingSave);
+
+  els.rulerHeightSlider.addEventListener('input', () => {
+    updateSettings(
+      { rulerHeight: Number(els.rulerHeightSlider.value) },
+      { debounceStorage: true }
+    );
+  });
+  els.rulerHeightSlider.addEventListener('change', flushPendingSave);
+
+  els.rulerOpacitySlider.addEventListener('input', () => {
+    const opacity = Number(els.rulerOpacitySlider.value) / 100;
+    updateSettings({ rulerOpacity: opacity }, { debounceStorage: true });
+  });
+  els.rulerOpacitySlider.addEventListener('change', flushPendingSave);
+
+  els.resetBtn.addEventListener('click', () => {
+    updateSettings({ ...DEFAULT_SETTINGS });
+  });
+
+  window.addEventListener('pagehide', flushPendingSave);
+}
+
+function bindStorageListener() {
+  if (!chrome?.storage?.onChanged) return;
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'sync') return;
+
+    const patch = {};
+    let hasRelevantChange = false;
+
+    for (const key of Object.keys(DEFAULT_SETTINGS)) {
+      if (Object.prototype.hasOwnProperty.call(changes, key)) {
+        patch[key] = changes[key].newValue;
+        hasRelevantChange = true;
+      }
+    }
+
+    if (hasRelevantChange) {
+      currentSettings = normalizeSettings({ ...currentSettings, ...patch });
+      renderUI(currentSettings);
+    }
+  });
+}
+
+async function init() {
+  bindEvents();
+  bindStorageListener();
+
+  try {
+    const stored = await chrome.storage.sync.get(DEFAULT_SETTINGS);
+    currentSettings = normalizeSettings(stored);
+  } catch {
+    currentSettings = { ...DEFAULT_SETTINGS };
+  }
+
+  renderUI(currentSettings);
+}
+
+init();

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bionic Reader &amp; Focus Ruler</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span class="brand-glyph"><strong>Bi</strong>o</span>
+        </div>
+        <div class="brand-text">
+          <h1 class="title">Bionic Reader &amp; Focus Ruler</h1>
+          <p class="subtitle">Lectura enfocada y sin distracciones</p>
+        </div>
+      </div>
+      <div class="shortcut-badge" title="Atajo rápido para alternar lectura">
+        <kbd>Alt</kbd><span class="kbd-plus">+</span><kbd>B</kbd>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Interruptores principales -->
+      <section class="card" aria-label="Modos de lectura">
+        <div class="toggle-row">
+          <label class="toggle-label" for="bionicToggle">
+            <span class="toggle-title">Bionic Reading</span>
+            <span class="toggle-desc">Resalta el inicio de cada palabra</span>
+          </label>
+          <label class="switch">
+            <input
+              type="checkbox"
+              id="bionicToggle"
+              role="switch"
+              aria-label="Activar Bionic Reading"
+            />
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="divider" role="separator"></div>
+
+        <div class="toggle-row">
+          <label class="toggle-label" for="rulerToggle">
+            <span class="toggle-title">Regla de Enfoque</span>
+            <span class="toggle-desc">Guía visual que sigue el cursor</span>
+          </label>
+          <label class="switch">
+            <input
+              type="checkbox"
+              id="rulerToggle"
+              role="switch"
+              aria-label="Activar Regla de Enfoque"
+            />
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Ajustes de Bionic Reading -->
+      <section class="card" aria-label="Ajustes de Bionic Reading">
+        <div class="slider-group">
+          <div class="control-header">
+            <label class="control-label" for="fixationSlider">Porcentaje de negrita</label>
+            <output class="value-badge" id="fixationValue" for="fixationSlider">45%</output>
+          </div>
+          <input
+            type="range"
+            id="fixationSlider"
+            class="slider"
+            min="30"
+            max="60"
+            step="1"
+            value="45"
+          />
+        </div>
+      </section>
+
+      <!-- Ajustes de Regla de Enfoque -->
+      <section class="card" aria-label="Ajustes de la Regla de Enfoque">
+        <div class="control-block">
+          <span class="control-label" id="rulerModeLabel">Modo de regla</span>
+          <div
+            class="segmented-control"
+            role="radiogroup"
+            aria-labelledby="rulerModeLabel"
+          >
+            <button
+              type="button"
+              class="segment-btn is-active"
+              data-mode="highlight"
+              role="radio"
+              aria-checked="true"
+            >
+              Banda resaltada
+            </button>
+            <button
+              type="button"
+              class="segment-btn"
+              data-mode="focus"
+              role="radio"
+              aria-checked="false"
+            >
+              Foco oscuro
+            </button>
+          </div>
+        </div>
+
+        <div class="control-block color-block" id="colorSection">
+          <div class="control-header">
+            <span class="control-label" id="rulerColorLabel">Color de banda</span>
+            <span class="color-hint" id="colorHint">Solo banda resaltada</span>
+          </div>
+          <div class="color-picker-row" role="group" aria-labelledby="rulerColorLabel">
+            <div class="swatches">
+              <button
+                type="button"
+                class="swatch is-active"
+                data-color="#ffe066"
+                style="--swatch: #ffe066"
+                aria-label="Amarillo"
+                aria-pressed="true"
+                title="Amarillo"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#74c0fc"
+                style="--swatch: #74c0fc"
+                aria-label="Cian"
+                aria-pressed="false"
+                title="Cian"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#63e6be"
+                style="--swatch: #63e6be"
+                aria-label="Menta"
+                aria-pressed="false"
+                title="Menta"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#d0bfff"
+                style="--swatch: #d0bfff"
+                aria-label="Lavanda"
+                aria-pressed="false"
+                title="Lavanda"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#faa2c1"
+                style="--swatch: #faa2c1"
+                aria-label="Rosa"
+                aria-pressed="false"
+                title="Rosa"
+              ></button>
+            </div>
+            <label class="custom-color" id="customColorWrapper" title="Color personalizado">
+              <input
+                type="color"
+                id="customColorInput"
+                value="#ffe066"
+                aria-label="Seleccionar color personalizado"
+              />
+              <span class="custom-color-preview" id="customColorPreview" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="control-header">
+            <label class="control-label" for="rulerHeightSlider">Altura de la regla</label>
+            <output class="value-badge" id="rulerHeightValue" for="rulerHeightSlider">40 px</output>
+          </div>
+          <input
+            type="range"
+            id="rulerHeightSlider"
+            class="slider"
+            min="20"
+            max="120"
+            step="2"
+            value="40"
+          />
+        </div>
+
+        <div class="slider-group">
+          <div class="control-header">
+            <label class="control-label" for="rulerOpacitySlider">Opacidad</label>
+            <output class="value-badge" id="rulerOpacityValue" for="rulerOpacitySlider">35%</output>
+          </div>
+          <input
+            type="range"
+            id="rulerOpacitySlider"
+            class="slider"
+            min="10"
+            max="85"
+            step="5"
+            value="35"
+          />
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <button type="button" id="resetBtn" class="reset-btn">
+        Restablecer ajustes
+      </button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
